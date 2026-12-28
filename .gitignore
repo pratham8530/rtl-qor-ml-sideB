@@ -39,6 +39,7 @@ results*/
 !/results/demo_errors.csv
 !/results/genus_validation.csv
 !/results/genus_validation_folds.csv
+!/results/genus_research_folds.csv
 !/results/innovus_methods.csv
 !/results/innovus_recipe_benchmark.csv
 !/results/innovus_recheck.csv

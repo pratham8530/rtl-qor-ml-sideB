@@ -7,9 +7,46 @@ from statistics import fmean
 from qor.metrics import design_metrics, load_density
 from qor.replay import EXAMPLES, choose, replay
 from qor.train import features
+from tools import scorecards
 
 
 class Results(unittest.TestCase):
+    def test_published_tables_match_metrics(self):
+        self.assertEqual(len({r[0] for r in scorecards.GENUS}), 13)
+        self.assertEqual(len(scorecards.INNOVUS), 15)
+        table = scorecards.ROOT / "docs/scorecards.md"
+        self.assertEqual(table.read_text(encoding="utf-8").strip(), scorecards.render().strip())
+
+    def test_genus_research_coverage(self):
+        data = scorecards.read("genus_research_folds.csv")
+        for target, method, *_ in scorecards.GENUS:
+            rows = [r for r in data if r["target"] == target and r["method"] == method]
+            matched = target in {"total_power_w", "internal_power_w", "switching_power_w"}
+            expected = 2739 if matched else 2998
+            with self.subTest(target=target):
+                for protocol in ("design_groupcv", "lodo"):
+                    folds = [r for r in rows if r["validation"] == protocol]
+                    self.assertEqual(sum(int(r["rows"]) for r in folds), expected)
+                    held = [d for r in folds for d in r["held_out_design"].split(",")]
+                    self.assertEqual(len(held), 30 if matched else 31)
+                    self.assertEqual(len(held), len(set(held)))
+                n = scorecards.summarize(data, target, method)[3]
+                self.assertEqual(n, 16 if target == "sequential_instances" else len(held))
+
+    def test_timing_decisions_use_the_same_folds(self):
+        data = scorecards.read("genus_research_folds.csv")
+        coverage = None
+        for method, false_passes in [("direct_saved_catboost", 50), ("direct_with_reference_input", 49),
+                                     ("change_from_reference", 35), ("repeat_reference_wns", 565)]:
+            rows = [r for r in data if r["target"] == "wns_ns" and r["validation"] == "lodo"
+                    and r["method"] == method]
+            counts = {r["held_out_design"]: (r["rows"], r["failing_rows"]) for r in rows}
+            if coverage is None:
+                coverage = counts
+            self.assertEqual(counts, coverage)
+            self.assertEqual(sum(int(r["failing_rows"]) for r in rows), 1204)
+            self.assertEqual(sum(int(r["false_pass"]) for r in rows), false_passes)
+
     def test_live_decisions(self):
         for case, expected in [("known", 5.23), ("unseen", 2.28)]:
             with self.subTest(case=case), redirect_stdout(io.StringIO()):

@@ -1,4 +1,4 @@
-"""Rebuild both README figures with python -m tools.figures."""
+"""Rebuild the README and case-study figures with python -m tools.figures."""
 import json
 from pathlib import Path
 
@@ -8,6 +8,7 @@ import matplotlib.pyplot as plt
 
 from qor.metrics import load_density, design_metrics
 from qor.replay import EXAMPLES
+from tools.scorecards import COUNT_RATIO, read, summarize
 
 OUT = Path(__file__).resolve().parents[1] / "docs" / "figures"
 INK, SUB, GRID = "#112C43", "#435A70", "#DFE7EC"
@@ -21,6 +22,39 @@ plt.rcParams.update({"font.family": "DejaVu Sans", "font.size": 11,
 def frame(ax):
     ax.grid(color=GRID, lw=.75)
     ax.tick_params(length=0, pad=6)
+
+
+def cell_counts():
+    """Compare predictions on identical folds, including flat designs in MAE."""
+    rows = read("genus_research_folds.csv")
+    targets = [
+        ("total_instances", "Total", COUNT_RATIO),
+        ("combinational_instances", "Combinational", COUNT_RATIO),
+        ("sequential_instances", "Sequential", "XGBoost__raw"),
+    ]
+    fig, ax = plt.subplots(figsize=(11.6, 3.5))
+    fig.subplots_adjust(left=.21, right=.79, bottom=.19, top=.78)
+    ax.set(xlim=(0, 1.04), ylim=(-.5, 2.5), yticks=[], xticks=[0, .2, .4, .6, .8, 1])
+    ax.spines[["bottom", "left"]].set_visible(False)
+    frame(ax)
+    for idx, (target, title, method) in enumerate(targets):
+        y = 2 - idx
+        _, base, _, _, _, before = summarize(rows, target, "direct_mapped_reference")
+        _, fit, _, folds, _, after = summarize(rows, target, method)
+        ax.plot([base, fit], [y, y], lw=3, color="#B1C4CE", zorder=1)
+        ax.text(-.055, y+.06, title, weight="bold", ha="right", fontsize=13)
+        ax.text(-.055, y-.2, f"{folds} designs", ha="right", color=SUB, fontsize=10)
+        ax.scatter(base, y, s=82, marker="s", color=NAVY, zorder=3)
+        ax.scatter(fit, y, s=100, color=TEAL, zorder=3)
+        for score, color in [(base, NAVY), (fit, TEAL)]:
+            ax.text(score, y+.18, f"{score:.3f}", color=color, weight="bold", ha="center")
+        ax.text(1.20, y, f"{before:,.1f}  →  {after:,.1f}", ha="center", va="center", fontsize=12)
+    ax.text(1.20, 2.72, "MAE (cells)", weight="bold", ha="center", fontsize=11)
+    ax.text(0, 2.72, "■   Copy mapped count", color=NAVY, weight="bold", fontsize=12)
+    ax.text(.47, 2.72, "●   XGBoost", color=TEAL, weight="bold", fontsize=12)
+    ax.set_xlabel("Mean leave-one-design-out R²", labelpad=8)
+    fig.savefig(OUT / "cells.png", dpi=165, facecolor="white", bbox_inches="tight", pad_inches=.24)
+    plt.close(fig)
 
 
 def density():
@@ -82,5 +116,6 @@ def synthesis():
 
 if __name__ == "__main__":
     OUT.mkdir(parents=True, exist_ok=True)
+    cell_counts()
     density()
     synthesis()

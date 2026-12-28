@@ -1,6 +1,6 @@
 # How the models were evaluated
 
-[Overview](../README.md) · [Reproduce the results](reproduction.md)
+[Overview](../README.md) · [All 28 scores](scorecards.md) · [Reproduce the results](reproduction.md)
 
 ## What counts as an unseen design?
 
@@ -12,7 +12,9 @@ A different clock setting on the same counter is a new experiment, not a new arc
 
 A negative R² means the squared error exceeded that of predicting the test group's mean. Constant targets have undefined R². We keep absolute error and report the number of scorable folds. The grouped scores were used during model selection and are development benchmarks. The two subsequent tool runs per Innovus case are a separate, small validation.
 
-## Genus: what can be known before synthesis?
+## Genus
+
+### What can be known before synthesis?
 
 The strict path uses constraints, synthesis settings, RTL parameters, generic cell counts, depth, fanout and simulation activity. It predicts worst negative slack (WNS) without a measured synthesis result. Switching features are normalized by clock cycles or stimulus events so simulation length does not dominate the input.
 
@@ -33,6 +35,25 @@ flowchart TD
 
 Of 3,184 rows across 31 designs, 186 reference suppliers were removed for assisted evaluation. Of the remaining 2,998 rows, 259 used a historical fallback. The dynamic power comparison used 2,739 exact matches across 30 designs.
 
+### Why predict a change instead of the final slack?
+
+We compared four methods on the **same 2,998 candidate rows**. Genus measured negative slack on 1,204 of them. A false pass means the model predicted nonnegative slack for one of those failures. This check uses the zero-slack boundary, not the stricter 100 ps margin used for the two-counter demo.
+
+| Timing method | Mean LODO R² | Mean MAE | False passes |
+| --- | ---: | ---: | ---: |
+| Copy measured reference slack | −0.166 | 761 ps | 565 |
+| CatBoost with structural features, without measured slack | 0.830 | 275 ps | 50 |
+| CatBoost with measured slack as an additional input | 0.858 | 256 ps | 49 |
+| CatBoost trained on the change in slack | 0.858 | 249 ps | 35 |
+
+The last two fits use the same inputs, including measured reference slack. Only the training target changes. To four decimal places the direct fit scores 0.8582 and the change model scores 0.8576. The change model made 14 fewer false passes. Both still need a real timing check.
+
+[Research folds](../results/genus_research_folds.csv) · [Controlled comparison](../research/genus_final_optimization.py) · [All synthesis targets](scorecards.md#genus)
+
+### What went into the exported models?
+
+The exporter refits models using an explicit list of features the live runner can supply. It uses ExtraTrees before synthesis and CatBoost for reference-assisted slack. These separate validation runs give mean LODO R² of 0.809 and 0.856 respectively. Their evaluation populations differ because the strict model has no reference rows to exclude.
+
 | Prediction task | Deployment model | Target used for fitting | Design CV R² |
 | --- | --- | --- | ---: |
 | Strict WNS | ExtraTrees, 300 trees | Slack | 0.755 |
@@ -47,7 +68,9 @@ The exported pack has LODO folds for WNS and design CV for all targets. WNS in p
 
 For an additive change, the target is `y − reference`; inference adds the reference back. A positive ratio uses `ln(y / reference)` and reconstructs `reference × exp(prediction)`. Signed log compression retains negative total slack. Scoring always follows inversion. These transformations address different problems: recovering the scale of a netlist and limiting the influence of very large labels.
 
-## Innovus: estimating the effect of a preset
+## Innovus
+
+### Estimating the effect of a preset
 
 For each synthesized experiment, `A_baseline` supplies one measured result. The other presets are prediction targets. Genus features are legitimate upstream measurements at this stage.
 
@@ -59,6 +82,12 @@ For each synthesized experiment, `A_baseline` supplies one measured result. The 
 | Learned adjustment | Estimates the change conditional on the candidate and baseline, with upstream features for selected targets |
 
 For placement density, a single baseline cannot distinguish three configurations. The adjusted model achieved a mean MAE of 1.88 percentage points versus 8.85 for copying. By contrast, setup slack already scored 0.992 by copying. The learned model reached 0.994 but ranked the alternatives much less consistently than it predicted their absolute levels.
+
+For example, the wirelength model learns `ln(candidate length / baseline length)`. A prediction of −0.05 implies a multiplier of `exp(−0.05) ≈ 0.951`. On a 2,000 µm baseline that is a forecast of about 1,902 µm. In contrast, placement density uses a difference in percentage points. Both predictions are converted to physical units before scoring.
+
+[All physical design targets](scorecards.md#innovus) · [Training code](../research/innovus_baseline_all_targets.py) · [Inference](../deployment/inference.py)
+
+### Did the results persist with more data?
 
 The same methods were re-evaluated on an expanded set of complete four-preset groups. This is a robustness check with overlapping designs, not an independent test set.
 

@@ -49,6 +49,8 @@ python -m pip install matplotlib==3.11.1
 python -m tools.figures
 ```
 
+To recompute the [two model scorecards](scorecards.md) without fitting any models, run `python -X utf8 -m tools.scorecards`. This prints the tables as Markdown. The test suite compares this output with the published document. It also checks that the Genus training protocols cover the same number of candidates and that each design appears once per test partitioning.
+
 ## 3. Research and lab integration
 
 The full workflow requires the original inputs. The repository includes the software, two RTL examples and numerical extracts, but not the workstation filesystem, raw training archive, fitted weights, PDK, commercial binaries or license configuration.
