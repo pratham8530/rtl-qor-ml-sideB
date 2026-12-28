@@ -1,0 +1,85 @@
+{
+  "design": "counter32",
+  "genus": {
+    "margin_ns": 0.1,
+    "reference_period_ns": 1.2,
+    "period_ns": {
+      "g_fast": 1.25,
+      "g_balanced": 1.45,
+      "g_relaxed": 1.65
+    },
+    "strict": {
+      "g_fast": {
+        "wns_ns": 0.0639756666666666
+      },
+      "g_balanced": {
+        "wns_ns": 0.15321833333333332
+      },
+      "g_relaxed": {
+        "wns_ns": 0.3290723333333333
+      }
+    },
+    "predictions": {
+      "g_fast": {
+        "wns_ns": 0.11163051838511785,
+        "area_um2": 931.2616620228458
+      },
+      "g_balanced": {
+        "wns_ns": 0.20961812537686014,
+        "area_um2": 931.2616620228458
+      },
+      "g_relaxed": {
+        "wns_ns": 0.3858763079968573,
+        "area_um2": 918.0241868704431
+      }
+    },
+    "recommended": "g_relaxed",
+    "measured": {
+      "g_relaxed": {
+        "wns_ns": 0.2407,
+        "area_um2": 922.7673
+      },
+      "g_fast": {
+        "wns_ns": 0.0036,
+        "area_um2": 908.8992
+      },
+      "g_balanced": {
+        "wns_ns": 0.060200000000000004,
+        "area_um2": 942.5862
+      }
+    }
+  },
+  "innovus": {
+    "baseline": {
+      "setup_wns_ns": 0.025,
+      "hold_wns_ns": 0.038,
+      "wirelength_um": 2836.48
+    },
+    "predictions": {
+      "A_relaxed": {
+        "setup_wns_ns": 0.06937000000000004,
+        "hold_wns_ns": 0.038,
+        "wirelength_um": 3534.718719017105
+      },
+      "A_shape": {
+        "setup_wns_ns": 0.03258500000000001,
+        "hold_wns_ns": 0.038,
+        "wirelength_um": 2759.6871444982735
+      },
+      "A_tight": {
+        "setup_wns_ns": 0.027675000000000005,
+        "hold_wns_ns": 0.038,
+        "wirelength_um": 2773.030123505057
+      }
+    },
+    "recommended": "A_shape",
+    "measured": {
+      "A_shape": {
+        "setup_wns_ns": 0.017,
+        "hold_wns_ns": 0.041,
+        "wirelength_um": 2688.125,
+        "drc_violations": 0
+      }
+    }
+  }
+}
