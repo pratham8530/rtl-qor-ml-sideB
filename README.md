@@ -8,7 +8,7 @@ We tested that workflow in Cadence on two counters. The recommended layouts used
 
 [Genus](#genus-synthesis) · [Innovus](#innovus-physical-design) · [All 28 scores](docs/scorecards.md) · [Tool validation](#validation-in-cadence) · [Reproduction guide](docs/reproduction.md)
 
-[Explore the hardware in Side A](https://github.com/pratham8530/rtl-qor-ml-sideA) for the Verilog designs, verification benches, timing constraints and routed results.
+[Explore the hardware in Side A](https://github.com/samruddhisangole82/automated-rtl-to-layout-ml-ppa-optimization) for the Verilog designs, verification benches, timing constraints and routed results.
 
 ## From forecasts to routed hardware
 
