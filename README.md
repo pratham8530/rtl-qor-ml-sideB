@@ -1,12 +1,40 @@
 # Predicting timing, power and area from RTL to layout
 
-[![Replay and tests](https://github.com/pratham8530/rtl-qor-ml/actions/workflows/checks.yml/badge.svg)](https://github.com/pratham8530/rtl-qor-ml/actions/workflows/checks.yml)
+[![Replay and tests](https://github.com/pratham8530/rtl-qor-ml-sideA/actions/workflows/checks.yml/badge.svg)](https://github.com/pratham8530/rtl-qor-ml-sideA/actions/workflows/checks.yml)
 
 **Which tool setting is worth running next?** This Python project predicts chip design quality of results (QoR) at two stages. The Genus models shortlist synthesis settings by cell area under a timing constraint. The Innovus models take the selected netlist and rank physical implementations by routed wirelength.
 
 We tested that workflow in Cadence on two counters. The recommended layouts used **5.23% and 2.28% less wire** than their respective baselines. Both passed setup and hold timing with zero reported design-rule violations.
 
 [Genus](#genus-synthesis) · [Innovus](#innovus-physical-design) · [All 28 scores](docs/scorecards.md) · [Tool validation](#validation-in-cadence) · [Reproduction guide](docs/reproduction.md)
+
+[Explore the hardware in Side B](https://github.com/pratham8530/rtl-qor-ml-sideB) for the Verilog designs, verification benches, timing constraints and routed results.
+
+## From forecasts to routed hardware
+
+<table>
+<tr>
+  <td width="33%" align="center" valign="top">
+    <a href="docs/media/wirelength.mp4"><img src="docs/media/wirelength.gif" width="320" alt="Share of wirelength forecasts within each error limit"></a><br>
+    <a href="docs/media/wirelength.mp4"><strong>Wirelength forecasts</strong></a><br>
+    11 s · MP4
+  </td>
+  <td width="33%" align="center" valign="top">
+    <a href="docs/media/density.mp4"><img src="docs/media/density.gif" width="320" alt="Measured density versus the copied baseline and the ML forecast"></a><br>
+    <a href="docs/media/density.mp4"><strong>Placement density</strong></a><br>
+    10 s · MP4
+  </td>
+  <td width="33%" align="center" valign="top">
+    <a href="docs/media/counter-verification.mp4"><img src="docs/media/counter-verification.gif" width="320" alt="Two floorplans for the same counter from placement through routing"></a><br>
+    <a href="docs/media/counter-verification.mp4"><strong>32-bit counter</strong></a><br>
+    17 s · MP4
+  </td>
+</tr>
+</table>
+
+On **399 held-out settings**, learning from one baseline put **238 wirelength forecasts within 5%** of the measured value. Copying the baseline achieved that on 150 settings.
+
+The counter video shows a separate OpenROAD run on Nangate45. We transferred only the selected utilization and aspect ratio from the [GPDK045 experiment](#validation-in-cadence).
 
 ## Replay the decisions
 
@@ -52,6 +80,17 @@ We held out one complete design at a time (LODO). Sequential counts varied on 16
 
 **Why the deployed timing model differs:** two research models rounded to 0.858 mean R². Learning the change from the reference gave fewer false timing passes than using reference slack as an input alone (35 versus 49). With the features available to the live runner, the exported change model scored **0.856** on 2,998 non-reference rows. The pre-synthesis model scored **0.809** on all 3,184 rows.
 
+<details>
+<summary>Inspect timing errors near zero slack and area errors by design</summary>
+
+The direct forecast below omits measured slack. Of 1,204 timing failures, it missed 50. Adding reference slack as an input missed 49, and predicting the change missed 35.
+
+[![Absolute slack errors and false passes. Predicting the change in slack cuts false passes from 50 to 35 relative to a direct forecast without reference slack.](docs/media/timing-threshold.png)](docs/media/timing-threshold.png)
+
+[![Measured versus predicted mapped cell area for 2,998 cases. The lowest design R² was −0.653 for cascaded_priority.](docs/media/cell-area-errors.png)](docs/media/cell-area-errors.png)
+
+</details>
+
 [All Genus targets](docs/scorecards.md#genus) · [Reference selection and timing comparison](docs/evaluation.md#genus) · [Training pipeline](research/genus_ml_experiment.py)
 
 ## Innovus physical design
@@ -89,6 +128,17 @@ Each dot is one alternative. Copying the baseline assigns the same density to th
 
 These are mean LODO R² scores. **Predicting absolute values and ranking settings are different tasks.** Setup slack scored 0.994, but the mean Spearman correlation between predicted and measured preset rankings was only 0.414. Density ranked more consistently at 0.921.
 
+[![Measured versus predicted setup slack, routed wirelength and power for 399 alternative settings. Mean held-out R² is 0.994, 0.975 and 0.970 respectively.](docs/media/layout-predictions.png)](docs/media/layout-predictions.png)
+
+The power forecast in the plots uses the Innovus baseline alone (R² 0.970). Adding Genus features raised it to 0.972 in the table.
+
+<details>
+<summary>Compare all four methods, including a fixed adjustment for each preset</summary>
+
+[![Mean held-out R² for six outcomes across four methods, from no physical measurement to learning from one baseline.](docs/media/baseline-methods.png)](docs/media/baseline-methods.png)
+
+</details>
+
 [All Innovus targets](docs/scorecards.md#innovus) · [Expanded 552-run check](docs/evaluation.md#innovus) · [Baseline comparison code](research/innovus_baseline_all_targets.py)
 
 ## Validation in Cadence
@@ -103,6 +153,8 @@ For each selected netlist, the model ranked three Innovus alternatives and chose
 | :--- | ---: | ---: | ---: | ---: | ---: |
 | [counter32](eda/rtl/counter32.v) · known | 2,836.480 µm | 2,759.69 µm | 2,688.125 µm | **5.23%** | +17 / +41 ps |
 | [demo_mod_counter](eda/rtl/demo_mod_counter.v) · unseen | 2,625.825 µm | 2,563.65 µm | 2,565.955 µm | **2.28%** | +19 / +26 ps |
+
+[![Measured counter core outlines. Shape increases the number of cell rows from 22 to 35 on the binary counter and from 21 to 34 on the mixed-radix counter.](docs/media/core-outlines.png)](docs/media/core-outlines.png)
 
 The unseen counter is structurally similar to the training example. Only the selected alternative was routed, so these measurements show improvement over the baseline, not an exhaustive optimum.
 
