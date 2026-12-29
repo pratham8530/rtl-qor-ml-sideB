@@ -1,6 +1,6 @@
 # Predicting timing, power and area from RTL to layout
 
-[![Replay and tests](https://github.com/pratham8530/rtl-qor-ml-sideA/actions/workflows/checks.yml/badge.svg)](https://github.com/pratham8530/rtl-qor-ml-sideA/actions/workflows/checks.yml)
+[![Replay and tests](https://github.com/pratham8530/rtl-qor-ml-sideB/actions/workflows/checks.yml/badge.svg)](https://github.com/pratham8530/rtl-qor-ml-sideB/actions/workflows/checks.yml)
 
 **Which tool setting is worth running next?** This Python project predicts chip design quality of results (QoR) at two stages. The Genus models shortlist synthesis settings by cell area under a timing constraint. The Innovus models take the selected netlist and rank physical implementations by routed wirelength.
 
@@ -8,7 +8,7 @@ We tested that workflow in Cadence on two counters. The recommended layouts used
 
 [Genus](#genus-synthesis) · [Innovus](#innovus-physical-design) · [All 28 scores](docs/scorecards.md) · [Tool validation](#validation-in-cadence) · [Reproduction guide](docs/reproduction.md)
 
-[Explore the hardware in Side B](https://github.com/pratham8530/rtl-qor-ml-sideB) for the Verilog designs, verification benches, timing constraints and routed results.
+[Explore the hardware in Side A](https://github.com/pratham8530/rtl-qor-ml-sideA) for the Verilog designs, verification benches, timing constraints and routed results.
 
 ## From forecasts to routed hardware
 
