@@ -20,9 +20,9 @@ We tested that workflow in Cadence on two counters. The recommended layouts used
     10 s · MP4
   </td>
    <td width="33%" align="center" valign="top">
-    <a href="docs/media/counter-verification.mp4"><img src="docs/media/counter-verification.gif" width="320" alt="Two floorplans for the same counter from placement through routing"></a><br>
-    <a href="docs/media/counter-verification.mp4"><strong>32-bit counter</strong></a><br>
-    17 s · MP4
+    <a href="docs/media/counter-verification.mp4"><img src="docs/media/counter-verification.gif" width="320" alt="3D view of the metal layers and signal routes on the baseline and ML-selected counter floorplans"></a><br>
+    <a href="docs/media/counter-verification.mp4"><strong>32-bit counter in 3D</strong></a><br>
+    21 s · MP4
   </td>
   <td width="33%" align="center" valign="top">
     <a href="docs/media/wirelength.mp4"><img src="docs/media/wirelength.gif" width="320" alt="Share of wirelength forecasts within each error limit"></a><br>
